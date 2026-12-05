@@ -4,7 +4,7 @@ ruta = pathlib.Path(__file__).resolve().parent.parent / "index.html"
 idea = ("Quiero un niño que corre en una pista estilo Subway Surfers, salta obstáculos y recolecta huevos. "
         "Dos mundos jurásicos, cinco especies de dinosaurios, un T-Rex lo persigue y si pierde las vidas lo devora. Con tienda.")
 with sync_playwright() as p:
-    b = p.chromium.launch(); pg = b.new_page(); pg.goto(ruta.as_uri())
+    b = p.chromium.launch(**({"executable_path": "/usr/bin/google-chrome"} if pathlib.Path("/usr/bin/google-chrome").exists() else {})); pg = b.new_page(); pg.goto(ruta.as_uri())
     for v in ["carreras", "2.5d", "movil", "vertical"]:
         pg.click(f'button.op[data-valor="{v}"]'); pg.click("#sigue")
     pg.fill("#idea", idea); pg.click("#sigue"); pg.click("#sigue")

@@ -56,6 +56,7 @@ function render() {
   $("#atras").disabled = estado.paso === 0;
   $("#sigue").textContent = estado.paso === PASOS.length - 1 ? "Guardar proyecto" : "Siguiente →";
   main.innerHTML = `<h2>${p.titulo}</h2>`;
+  if (estado.paso === 0) main.appendChild(abrirGuardado());
 
   if (p.opciones) {
     const cont = document.createElement("div");
@@ -123,5 +124,25 @@ $("#sigue").onclick = () => {
   window.__proyecto = proyecto();
   abrirEstudio(window.__proyecto);
 };
+
+// Continuar un proyecto guardado (en este navegador o en un proyecto.json).
+function abrirGuardado() {
+  const d = document.createElement("div");
+  d.className = "guardado";
+  let previo = null;
+  try { previo = JSON.parse(localStorage.getItem("atrapa-proyecto") || "null"); } catch (e) { previo = null; }
+  d.innerHTML = `${previo ? `<button id="continuar" class="prim">Continuar «${String(previo.titulo || "mi juego").replace(/</g, "&lt;")}»</button>` : ""}
+    <button id="abrir-json" class="sec">Abrir proyecto.json</button><input type="file" id="archivo-json" accept=".json,application/json" hidden>
+    <span class="nota">o empieza un juego nuevo respondiendo las preguntas:</span>`;
+  const abrir = (proy) => { document.body.innerHTML = ""; abrirEstudio(proy); };
+  if (previo) d.querySelector("#continuar").onclick = () => abrir(previo);
+  const inp = d.querySelector("#archivo-json");
+  d.querySelector("#abrir-json").onclick = () => inp.click();
+  inp.onchange = () => {
+    const f = inp.files[0]; if (!f) return;
+    f.text().then((t) => { try { abrir(JSON.parse(t)); } catch (e) { d.querySelector(".nota").textContent = "Ese archivo no es un proyecto válido."; } });
+  };
+  return d;
+}
 
 render();

@@ -21,3 +21,5 @@ button{font-size:17px;border:0;border-radius:12px;padding:12px 24px;cursor:point
 .sec{background:#eee}
 button:disabled{opacity:.4;cursor:not-allowed}
 .aviso{color:#a33;margin-top:10px}
+.guardado{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 18px;padding:12px;background:#fff;border-radius:14px;border:2px dashed #ffd2ad}
+.nota{color:#777;font-size:14px}

@@ -1,0 +1,28 @@
+PROYECTO GODOT CREADO CON ATRAPA JUEGOS STUDIO
+==============================================
+
+Cómo abrirlo
+1. Descarga Godot 4.3 o más nuevo desde https://godotengine.org (es gratis).
+2. Descomprime este .zip en una carpeta.
+3. Abre Godot, pulsa "Importar" y elige el archivo project.godot de esa carpeta.
+4. Pulsa F5 (o el botón ▶ arriba a la derecha) para jugar.
+
+Qué hay dentro
+- pantallas/   Las pantallas que armaste con capas (portada, tienda, etc.).
+               Cada capa es un nodo de Godot: Fondo = ColorRect, Texto = Label,
+               Botón = Button, Imagen = TextureRect.
+- mundos/      Cada mundo. Selecciónalo y cambia sus valores en el Inspector
+               (velocidad, vidas, obstáculos, colores, cámara...). F6 prueba solo ese mundo.
+- scripts/     El código en GDScript. juego.gd guarda puntos, vidas y personaje,
+               y sabe ir de una pantalla a otra.
+- imagenes/    Las imágenes que subiste.
+- proyecto.json  Tu proyecto del estudio, por si quieres seguir editándolo ahí.
+
+Controles
+- Teclado: flechas para moverte, Espacio para saltar, Esc para pausar.
+- Teléfono: toca a la izquierda o derecha para moverte o girar, al centro para saltar.
+  En los mundos de carriles, desliza a los lados para cambiar de carril.
+
+Exportar el juego (Android, Windows, web...)
+En Godot: menú Proyecto > Exportar. Godot te pedirá descargar las "plantillas de exportación"
+la primera vez. Todo Godot sigue disponible: nada del motor fue recortado.

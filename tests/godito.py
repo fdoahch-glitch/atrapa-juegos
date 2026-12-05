@@ -2,7 +2,7 @@ import pathlib
 from playwright.sync_api import sync_playwright
 ruta = pathlib.Path(__file__).resolve().parent.parent / "index.html"
 with sync_playwright() as p:
-    b = p.chromium.launch(); pg = b.new_page(); pg.goto(ruta.as_uri())
+    b = p.chromium.launch(**({"executable_path": "/usr/bin/google-chrome"} if pathlib.Path("/usr/bin/google-chrome").exists() else {})); pg = b.new_page(); pg.goto(ruta.as_uri())
     errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     for v in ["carreras", "2.5d", "movil", "vertical"]:
         pg.click(f'button.op[data-valor="{v}"]'); pg.click("#sigue")
