@@ -1,0 +1,21 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://addons/atrapa_estudio/juego/pieza_2d.gd" id="1_s"]
+
+[sub_resource type="RectangleShape2D" id="forma"]
+size = Vector2(60, 56)
+
+[node name="Obstaculo" type="Area2D"]
+script = ExtResource("1_s")
+tipo = "obstaculo"
+color = Color(0.851, 0.251, 0.251, 1)
+
+[node name="Cuerpo" type="Polygon2D" parent="."]
+color = Color(0.851, 0.251, 0.251, 1)
+polygon = PackedVector2Array(-32.0, 32.0, -20.0, -30.0, -8.0, 32.0, 4.0, -30.0, 16.0, 32.0, 28.0, -30.0, 32.0, 32.0)
+
+[node name="Dibujo" type="Sprite2D" parent="."]
+visible = false
+
+[node name="Forma" type="CollisionShape2D" parent="."]
+shape = SubResource("forma")

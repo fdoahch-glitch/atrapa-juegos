@@ -1,0 +1,21 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://addons/atrapa_estudio/juego/pieza_2d.gd" id="1_s"]
+
+[sub_resource type="CircleShape2D" id="forma"]
+radius = 32.0
+
+[node name="Enemigo" type="Area2D"]
+script = ExtResource("1_s")
+tipo = "enemigo"
+color = Color(0.478, 0.247, 0.627, 1)
+
+[node name="Cuerpo" type="Polygon2D" parent="."]
+color = Color(0.478, 0.247, 0.627, 1)
+polygon = PackedVector2Array(34.0, 0.0, 29.4, 17.0, 17.0, 29.4, 0.0, 34.0, -17.0, 29.4, -29.4, 17.0, -34.0, 0.0, -29.4, -17.0, -17.0, -29.4, -0.0, -34.0, 17.0, -29.4, 29.4, -17.0)
+
+[node name="Dibujo" type="Sprite2D" parent="."]
+visible = false
+
+[node name="Forma" type="CollisionShape2D" parent="."]
+shape = SubResource("forma")

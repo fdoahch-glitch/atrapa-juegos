@@ -1,0 +1,21 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://addons/atrapa_estudio/juego/pieza_2d.gd" id="1_s"]
+
+[sub_resource type="CircleShape2D" id="forma"]
+radius = 26.0
+
+[node name="Moneda" type="Area2D"]
+script = ExtResource("1_s")
+tipo = "moneda"
+color = Color(1.0, 0.824, 0.227, 1)
+
+[node name="Cuerpo" type="Polygon2D" parent="."]
+color = Color(1.0, 0.824, 0.227, 1)
+polygon = PackedVector2Array(0.0, -30.0, 7.9, -10.9, 28.5, -9.3, 12.8, 4.2, 17.6, 24.3, 0.0, 13.5, -17.6, 24.3, -12.8, 4.2, -28.5, -9.3, -7.9, -10.9)
+
+[node name="Dibujo" type="Sprite2D" parent="."]
+visible = false
+
+[node name="Forma" type="CollisionShape2D" parent="."]
+shape = SubResource("forma")

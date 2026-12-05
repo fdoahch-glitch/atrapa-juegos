@@ -1,0 +1,22 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://addons/atrapa_estudio/juego/pieza_3d.gd" id="1_s"]
+
+[sub_resource type="BoxMesh" id="malla"]
+size = Vector3(1.5, 1.5, 1.5)
+
+[sub_resource type="BoxShape3D" id="forma"]
+size = Vector3(1.5, 1.5, 1.5)
+
+[node name="Obstaculo" type="Area3D"]
+script = ExtResource("1_s")
+tipo = "obstaculo"
+color = Color(0.851, 0.251, 0.251, 1)
+
+[node name="Cuerpo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+mesh = SubResource("malla")
+
+[node name="Forma" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("forma")

@@ -1,0 +1,20 @@
+; Proyecto base de "Crear juego": ábrelo con Godot 4.3 o más nuevo.
+config_version=5
+
+[application]
+
+config/name="Mi juego"
+config/features=PackedStringArray("4.3", "GL Compatibility")
+
+[autoload]
+
+Juego="*res://addons/atrapa_estudio/juego/juego.gd"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/atrapa_estudio/plugin.cfg")
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"

@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://addons/atrapa_estudio/juego/plataforma_2d.gd" id="1_s"]
+
+[sub_resource type="RectangleShape2D" id="forma"]
+size = Vector2(400, 60)
+
+[node name="Plataforma" type="StaticBody2D"]
+script = ExtResource("1_s")
+
+[node name="Cuerpo" type="Polygon2D" parent="."]
+color = Color(0.353, 0.651, 0.29, 1)
+polygon = PackedVector2Array(0.0, 0.0, 400.0, 0.0, 400.0, 60.0, 0.0, 60.0)
+
+[node name="Forma" type="CollisionShape2D" parent="."]
+position = Vector2(200, 30)
+shape = SubResource("forma")

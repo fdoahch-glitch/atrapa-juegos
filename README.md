@@ -1,5 +1,9 @@
 # Atrapa Juegos Studio
 
+> **Nuevo (recomendado): "Crear juego" dentro de Godot.** La carpeta [`godot-facil/`](godot-facil/LEEME.md) es un
+> proyecto de Godot con un complemento que vuelve Godot fácil: pestaña "Crear juego", piezas para arrastrar,
+> ajustes con deslizadores y Godito. Lo de abajo es el prototipo web, que sigue funcionando.
+
 Un creador de videojuegos muy fácil de usar (pensado para que hasta un niño lo entienda) que genera
 **proyectos de Godot 4 reales**. Godot queda intacto: lo que creas aquí se abre en el editor oficial
 de Godot con todas sus herramientas.
@@ -42,3 +46,6 @@ cada cosa.
   `python3 herramientas/empaquetar_plantillas.py` para regenerar `plantillas.js`.
 - Pruebas (Playwright): `python3 -I tests/asistente.py`, `tests/capas.py`, `tests/godito.py`, `tests/completo.py`.
 - `juegos-prueba/`: proyectos Godot abiertos para comparar.
+- `godot-facil/addons/atrapa_estudio/`: el complemento de Godot. `editor/` son los paneles, `juego/` los scripts
+  del juego y `piezas/` las escenas que se arrastran (se generan con `python3 herramientas/generar_piezas.py`).
+  Revisión de sintaxis: `pip install gdtoolkit` y `gdparse` sobre los `.gd`.
