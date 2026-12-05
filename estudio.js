@@ -19,6 +19,7 @@ const CAMARAS = {
 let P = null;      // proyecto
 let sel = null;    // id de lienzo seleccionado
 let seq = 0;
+let capaSel = null; // id de capa seleccionada
 
 const tiene = (tipo) => P.lienzos.filter((l) => l.tipo === tipo);
 const hay = (clave) => P.elementos.find((e) => e.clave === clave);
@@ -45,9 +46,108 @@ function sugerencias() {
 function agregar(tipo, nombre) {
   const l = { id: "l" + ++seq, tipo, nombre: nombre || TIPOS[tipo].nombre };
   if (TIPOS[tipo].mundo) l.camara = "";
+  else l.capas = [];
+  capaSel = null;
   P.lienzos.push(l);
   sel = l.id;
   dibujar();
+}
+
+const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+const TAM = () => (P.orientacion === "vertical" ? { w: 270, h: 480 } : { w: 480, h: 270 });
+const ETIQ = { fondo: "Fondo", texto: "Texto", boton: "Botón", imagen: "Imagen" };
+
+function nuevaCapa(cur, tipo, src) {
+  const t = TAM();
+  const def = {
+    fondo:  { x: 0, y: 0, w: t.w, h: t.h, color: "#bfe3ff" },
+    texto:  { x: 20, y: 40, w: t.w - 40, h: 44, texto: "Mi título", color: "#222222", tam: 28 },
+    boton:  { x: Math.round((t.w - 140) / 2), y: Math.round(t.h / 2), w: 140, h: 44, texto: "Jugar", color: "#ff8a3d", destino: "" },
+    imagen: { x: 20, y: 100, w: 120, h: 120, src: src || "" },
+  }[tipo];
+  const c = { id: "c" + ++seq, tipo, nombre: ETIQ[tipo], visible: true, bloqueada: false, ...def };
+  if (tipo === "fondo") cur.capas.unshift(c); else cur.capas.push(c);
+  capaSel = c.id;
+  dibujar();
+}
+
+function htmlCapa(c) {
+  const pos = `left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px;`;
+  let est = "", cont = "";
+  if (c.tipo === "fondo") est = `background:${c.color};`;
+  if (c.tipo === "texto") { est = `color:${c.color};font-size:${c.tam}px;`; cont = esc(c.texto); }
+  if (c.tipo === "boton") { est = `background:${c.color};color:#fff;border-radius:10px;font-weight:700;`; cont = esc(c.texto); }
+  if (c.tipo === "imagen") cont = c.src ? `<img src="${c.src}" draggable="false">` : "Imagen";
+  return `<div class="capa ${c.id === capaSel ? "selc" : ""} ${c.bloqueada ? "bloq" : ""}" data-cid="${c.id}" style="${pos}${est}">${cont}</div>`;
+}
+
+function propiedades(c, cur) {
+  const dest = P.lienzos.filter((l) => l.id !== cur.id);
+  const num = (k, n) => `<label>${n}<input type="number" data-p="${k}" data-num="1" value="${c[k]}"></label>`;
+  return `<h4>Propiedades</h4>
+    <label>Nombre<input data-p="nombre" value="${esc(c.nombre)}"></label>
+    ${c.tipo === "texto" || c.tipo === "boton" ? `<label>Texto<input data-p="texto" value="${esc(c.texto)}"></label>` : ""}
+    ${c.tipo !== "imagen" ? `<label>Color<input type="color" data-p="color" value="${c.color}"></label>` : ""}
+    ${c.tipo === "boton" ? `<label>Al presionar ir a<select data-p="destino"><option value="">Nada</option>${dest.map((l) => `<option value="${l.id}" ${c.destino === l.id ? "selected" : ""}>${esc(l.nombre)}</option>`).join("")}</select></label>` : ""}
+    <div class="xy">${num("x", "X")}${num("y", "Y")}${num("w", "Ancho")}${num("h", "Alto")}</div>`;
+}
+
+function centro(cur) {
+  if (!cur) return `<div class="lienzo-vacio">Elige o agrega un lienzo para empezar.</div>`;
+  const cab = `<input id="nombre-lienzo" value="${esc(cur.nombre)}"><p class="nota">Tipo: ${TIPOS[cur.tipo].nombre}</p>`;
+  if (TIPOS[cur.tipo].mundo) return cab + `<label>¿Qué cámara usará este mundo?
+      <select id="camara"><option value="">Elegir…</option>${CAMARAS[P.formato].map((c) => `<option ${cur.camara === c ? "selected" : ""}>${c}</option>`).join("")}</select></label>
+      <div class="lienzo-vacio">Los mundos se arman con el editor de mundos (próximamente).</div>`;
+  const t = TAM();
+  const capa = cur.capas.find((c) => c.id === capaSel);
+  const lista = [...cur.capas].reverse().map((c) => `<div class="fila ${c.id === capaSel ? "sel" : ""}" data-fila="${c.id}">
+      <span class="nom">${esc(c.nombre)}</span>
+      <button data-acc="subir" data-id="${c.id}" title="Subir">↑</button><button data-acc="bajar" data-id="${c.id}" title="Bajar">↓</button>
+      <button data-acc="ver" data-id="${c.id}" title="Mostrar u ocultar">${c.visible ? "👁" : "—"}</button>
+      <button data-acc="bloq" data-id="${c.id}" title="Bloquear">${c.bloqueada ? "🔒" : "🔓"}</button>
+      <button data-acc="borrar" data-id="${c.id}" title="Borrar">✕</button></div>`).join("");
+  return cab + `<div class="herr">
+      <button data-nueva="fondo">+ Fondo</button><button data-nueva="texto">+ Texto</button><button data-nueva="boton">+ Botón</button>
+      <button id="btn-imagen">+ Imagen</button><input type="file" id="archivo" accept="image/*" hidden></div>
+    <div class="editor">
+      <div id="lienzo" style="width:${t.w}px;height:${t.h}px">${cur.capas.filter((c) => c.visible).map(htmlCapa).join("")}</div>
+      <div class="cols"><h4>Capas</h4><div id="capas">${lista || "<p class='nota'>Sin capas. Agrega un fondo.</p>"}</div>${capa ? propiedades(capa, cur) : ""}</div>
+    </div>`;
+}
+
+function enganchar(cur) {
+  if (!cur || TIPOS[cur.tipo].mundo) return;
+  document.querySelectorAll("[data-nueva]").forEach((b) => (b.onclick = () => nuevaCapa(cur, b.dataset.nueva)));
+  const arch = document.getElementById("archivo");
+  document.getElementById("btn-imagen").onclick = () => arch.click();
+  arch.onchange = () => {
+    const f = arch.files[0]; if (!f) return;
+    const r = new FileReader(); r.onload = () => nuevaCapa(cur, "imagen", r.result); r.readAsDataURL(f);
+  };
+  document.querySelectorAll("[data-fila] .nom").forEach((e) => (e.onclick = () => { capaSel = e.parentElement.dataset.fila; dibujar(); }));
+  document.querySelectorAll("[data-acc]").forEach((b) => (b.onclick = () => {
+    const i = cur.capas.findIndex((c) => c.id === b.dataset.id), c = cur.capas[i], a = b.dataset.acc;
+    if (a === "subir" && i < cur.capas.length - 1) [cur.capas[i], cur.capas[i + 1]] = [cur.capas[i + 1], cur.capas[i]];
+    if (a === "bajar" && i > 0) [cur.capas[i], cur.capas[i - 1]] = [cur.capas[i - 1], cur.capas[i]];
+    if (a === "ver") c.visible = !c.visible;
+    if (a === "bloq") c.bloqueada = !c.bloqueada;
+    if (a === "borrar") { cur.capas.splice(i, 1); if (capaSel === c.id) capaSel = null; }
+    dibujar();
+  }));
+  document.querySelectorAll("[data-p]").forEach((el) => (el.onchange = () => {
+    const c = cur.capas.find((x) => x.id === capaSel);
+    c[el.dataset.p] = el.dataset.num ? Number(el.value) : el.value;
+    dibujar();
+  }));
+  document.querySelectorAll(".capa").forEach((el) => (el.onpointerdown = (ev) => {
+    const c = cur.capas.find((x) => x.id === el.dataset.cid);
+    const cambio = capaSel !== c.id; capaSel = c.id;
+    if (c.bloqueada) { dibujar(); return; }
+    const ox = ev.clientX - c.x, oy = ev.clientY - c.y; let movio = false;
+    el.setPointerCapture(ev.pointerId);
+    el.onpointermove = (e) => { movio = true; c.x = Math.round(e.clientX - ox); c.y = Math.round(e.clientY - oy); el.style.left = c.x + "px"; el.style.top = c.y + "px"; };
+    el.onpointerup = () => { el.onpointermove = el.onpointerup = null; if (movio || cambio) dibujar(); };
+  }));
 }
 
 function dibujar() {
@@ -63,13 +163,7 @@ function dibujar() {
       <button id="btn-agregar" class="prim">+ Agregar lienzo</button>
     </aside>
     <section id="centro">
-      ${cur ? `
-        <input id="nombre-lienzo" value="${cur.nombre.replace(/"/g, "&quot;")}">
-        <p class="nota">Tipo: ${TIPOS[cur.tipo].nombre}</p>
-        ${TIPOS[cur.tipo].mundo ? `<label>¿Qué cámara usará este mundo?
-          <select id="camara"><option value="">Elegir…</option>${CAMARAS[P.formato].map((c) => `<option ${cur.camara === c ? "selected" : ""}>${c}</option>`).join("")}</select></label>` : ""}
-        <div class="lienzo-vacio">Aquí irán las capas: fondo, personajes, botones (siguiente tarea).</div>`
-      : `<div class="lienzo-vacio">Elige o agrega un lienzo para empezar.</div>`}
+      ${centro(cur)}
     </section>
     <aside id="asistente">
       <h3>Asistente</h3>
@@ -87,6 +181,7 @@ function dibujar() {
   if (nom) nom.onchange = () => { cur.nombre = nom.value || cur.nombre; dibujar(); };
   const cam = document.getElementById("camara");
   if (cam) cam.onchange = () => { cur.camara = cam.value; dibujar(); };
+  enganchar(cur);
   document.getElementById("guardar").onclick = () => {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(P, null, 2)], { type: "application/json" }));
@@ -111,6 +206,17 @@ function abrirEstudio(proy) {
   .lienzo-vacio{margin-top:20px;border:3px dashed #ffd2ad;border-radius:14px;padding:60px 20px;text-align:center;color:#888}
   .sug{background:#fff7e6;border:2px solid #ffd2ad;border-radius:12px;padding:12px;margin:10px 0}
   .sug p{margin:6px 0;font-size:14px}.nota{color:#777;font-size:14px}
+  .herr button{padding:8px 14px;font-size:15px;margin:0 6px 8px 0;background:#ffe9d6}
+  .editor{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+  #lienzo{position:relative;overflow:hidden;background:#fff;border:3px solid #ffd2ad;border-radius:8px;flex:none}
+  .capa{position:absolute;display:flex;align-items:center;justify-content:center;cursor:move;user-select:none;touch-action:none;box-sizing:border-box;overflow:hidden}
+  .capa img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+  .capa.selc{outline:2px dashed #ff8a3d}.capa.bloq{cursor:not-allowed}
+  .cols{min-width:220px;flex:1}.cols h4{margin:8px 0}
+  .fila{display:flex;gap:4px;align-items:center;padding:4px 6px;border-radius:8px;background:#fff7e6;margin:4px 0}
+  .fila.sel{background:#ffe0c2}.fila .nom{flex:1;cursor:pointer}.fila button{padding:2px 8px;font-size:14px;background:#fff}
+  .cols label{display:block;font-size:13px;margin:6px 0}.cols input:not([type=color]),.cols select{width:100%;padding:5px}
+  .xy{display:grid;grid-template-columns:1fr 1fr;gap:6px}
   .sug button{font-size:15px;padding:8px 16px;background:#ff8a3d;color:#fff}`;
   document.head.appendChild(st);
   dibujar();
