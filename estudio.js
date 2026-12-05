@@ -57,7 +57,8 @@ const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;"
 const TAM = () => (P.orientacion === "vertical" ? { w: 270, h: 480 } : { w: 480, h: 270 });
 const ETIQ = { fondo: "Fondo", texto: "Texto", boton: "Botón", imagen: "Imagen" };
 
-function nuevaCapa(cur, tipo, src) {
+function nuevaCapa(cur, tipo, src, extra) {
+  gd.luz = null;
   const t = TAM();
   const def = {
     fondo:  { x: 0, y: 0, w: t.w, h: t.h, color: "#bfe3ff" },
@@ -65,7 +66,8 @@ function nuevaCapa(cur, tipo, src) {
     boton:  { x: Math.round((t.w - 140) / 2), y: Math.round(t.h / 2), w: 140, h: 44, texto: "Jugar", color: "#ff8a3d", destino: "" },
     imagen: { x: 20, y: 100, w: 120, h: 120, src: src || "" },
   }[tipo];
-  const c = { id: "c" + ++seq, tipo, nombre: ETIQ[tipo], visible: true, bloqueada: false, ...def };
+  const c = { id: "c" + ++seq, tipo, nombre: ETIQ[tipo], visible: true, bloqueada: false, ...def, ...(extra || {}) };
+  if (tipo === "boton") { const n = cur.capas.filter((x) => x.tipo === "boton").length; c.y = Math.min(c.y + n * 54, t.h - 56); }
   if (tipo === "fondo") cur.capas.unshift(c); else cur.capas.push(c);
   capaSel = c.id;
   dibujar();
@@ -136,6 +138,7 @@ function enganchar(cur) {
   }));
   document.querySelectorAll("[data-p]").forEach((el) => (el.onchange = () => {
     const c = cur.capas.find((x) => x.id === capaSel);
+    if (el.dataset.p === "destino") gd.luz = null;
     c[el.dataset.p] = el.dataset.num ? Number(el.value) : el.value;
     dibujar();
   }));
@@ -147,6 +150,68 @@ function enganchar(cur) {
     el.setPointerCapture(ev.pointerId);
     el.onpointermove = (e) => { movio = true; c.x = Math.round(e.clientX - ox); c.y = Math.round(e.clientY - oy); el.style.left = c.x + "px"; el.style.top = c.y + "px"; };
     el.onpointerup = () => { el.onpointermove = el.onpointerup = null; if (movio || cambio) dibujar(); };
+  }));
+}
+
+// ---- Godito: asistente contextual de la pantalla en que estás ----
+const gd = { abierto: true, msg: "", luz: null };
+
+function pendientes(cur) {
+  if (!cur || TIPOS[cur.tipo].mundo) return [];
+  const caps = cur.capas, out = [];
+  const hayT = (t) => caps.some((c) => c.tipo === t);
+  const apunta = (id) => caps.some((c) => c.tipo === "boton" && c.destino === id);
+  const titulo = TIPOS[cur.tipo].nombre;
+  if (!hayT("fondo")) out.push({ m: "Falta un fondo", c: "Un color o una imagen de fondo hace que la pantalla se vea completa.", h: "fondo", preset: { nombre: "Fondo" } });
+  if (!hayT("texto")) out.push({ m: "Falta un título", c: `Escribe qué pantalla es: «${titulo}».`, h: "texto", preset: { nombre: "Título", texto: titulo } });
+  if (cur.tipo === "inicio") {
+    const flujo = tiene("personajes")[0] || tiene("dificultad")[0] || tiene("mundo")[0];
+    if (!caps.some((c) => c.tipo === "boton" && /jugar/i.test(c.texto)))
+      out.push({ m: "Falta el botón Jugar", c: "Es el botón más importante: lleva al juego.", h: "boton", preset: { nombre: "Botón Jugar", texto: "Jugar", destino: flujo ? flujo.id : "" } });
+    for (const t of ["personajes", "tienda"]) for (const l of tiene(t))
+      if (!apunta(l.id) && !(t === "personajes" && caps.some((c) => /jugar/i.test(c.texto || "") && c.destino === l.id)))
+        out.push({ m: `Falta un botón para ir a «${l.nombre}»`, c: "Así el jugador llega a esa pantalla.", h: "boton", preset: { nombre: "Botón " + l.nombre, texto: t === "tienda" ? "Tienda" : "Personajes", destino: l.id } });
+  } else {
+    const ini = tiene("inicio")[0];
+    if (ini && !apunta(ini.id)) out.push({ m: "Falta un botón para volver", c: `Para regresar a «${ini.nombre}».`, h: "boton", preset: { nombre: "Botón Volver", texto: "Volver", destino: ini.id } });
+  }
+  caps.filter((c) => c.tipo === "boton" && !c.destino).forEach((c) =>
+    out.push({ m: `El botón «${c.texto}» no lleva a ninguna parte`, c: "Elige a qué pantalla va cuando lo presionan.", h: "destino", capa: c.id }));
+  return out;
+}
+
+const DONDE = { fondo: ["+ Fondo", "[data-nueva=fondo]"], texto: ["+ Texto", "[data-nueva=texto]"], boton: ["+ Botón", "[data-nueva=boton]"], destino: ["«Al presionar ir a» en Propiedades", "[data-p=destino]"] };
+
+function godito(cur) {
+  document.getElementById("godito")?.remove(); document.getElementById("godito-btn")?.remove();
+  const btn = document.createElement("button");
+  btn.id = "godito-btn"; btn.textContent = "🦖 Godito"; btn.onclick = () => { gd.abierto = !gd.abierto; dibujar(); };
+  document.querySelector("header").appendChild(btn);
+  if (gd.luz) { const e = document.querySelector(gd.luz); if (e) { e.classList.add("luz"); e.scrollIntoView({ block: "center" }); } }
+  if (!gd.abierto) return;
+  const pend = pendientes(cur);
+  let cuerpo;
+  if (!cur) cuerpo = "<p>Aún no hay pantallas. Agrega la primera con el asistente de la derecha.</p>";
+  else if (TIPOS[cur.tipo].mundo) cuerpo = `<p>Estás en <b>${esc(cur.nombre)}</b>, un mundo. ${cur.camara ? "Ya tiene cámara." : "Te falta elegir su cámara."} El editor de mundos viene pronto.</p>`;
+  else if (!pend.length) cuerpo = `<p>¡Esta pantalla está completa! Puedes mejorarla con imágenes o ir a la siguiente.</p>`;
+  else cuerpo = pend.map((p, i) => `<div class="gd-item"><b>${p.m}</b><p>${p.c}</p>
+      <button data-gd="mostrar" data-i="${i}">Sí, ¿dónde está?</button><button data-gd="hacer" data-i="${i}">Hazlo por mí</button></div>`).join("");
+  const box = document.createElement("div");
+  box.id = "godito";
+  box.innerHTML = `<h4>🦖 Godito ${cur ? `<small>· ${esc(cur.nombre)}</small>` : ""}</h4>${gd.msg ? `<p class="gd-msg">${gd.msg}</p>` : ""}${cuerpo}`;
+  document.getElementById("asistente").prepend(box);
+  box.querySelectorAll("[data-gd]").forEach((b) => (b.onclick = () => {
+    const p = pend[Number(b.dataset.i)];
+    if (b.dataset.gd === "hacer") {
+      gd.msg = "¡Listo! Lo agregué. Puedes moverlo y cambiarlo.";
+      if (p.h === "destino") { capaSel = p.capa; gd.luz = DONDE.destino[1]; gd.msg = "Elige la pantalla en este selector (lo marqué)."; dibujar(); }
+      else nuevaCapa(cur, p.h, "", p.preset);
+    } else {
+      if (p.h === "destino") capaSel = p.capa;
+      gd.luz = DONDE[p.h][1];
+      gd.msg = `Está en <b>${DONDE[p.h][0]}</b>. Lo marqué en rosado.`;
+      dibujar();
+    }
   }));
 }
 
@@ -188,6 +253,7 @@ function dibujar() {
     a.download = "proyecto.json";
     a.click();
   };
+  godito(cur);
   window.__proyecto = P;
 }
 
@@ -217,6 +283,13 @@ function abrirEstudio(proy) {
   .fila.sel{background:#ffe0c2}.fila .nom{flex:1;cursor:pointer}.fila button{padding:2px 8px;font-size:14px;background:#fff}
   .cols label{display:block;font-size:13px;margin:6px 0}.cols input:not([type=color]),.cols select{width:100%;padding:5px}
   .xy{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  #godito-btn{border-radius:30px;background:#3aa86b;color:#fff;font-size:16px;padding:8px 18px}
+  #godito{background:#fff;border:3px solid #3aa86b;border-radius:16px;padding:10px 12px;margin-bottom:14px}
+  #godito h4{margin:0 0 8px;color:#2b7d4f}#godito small{color:#777;font-weight:400}
+  .gd-item{background:#eaf8f0;border-radius:10px;padding:8px 10px;margin:8px 0}.gd-item p{margin:4px 0;font-size:14px}
+  .gd-item button{font-size:13px;padding:6px 10px;margin:2px 4px 0 0;background:#3aa86b;color:#fff}.gd-msg{background:#fff3b0;border-radius:8px;padding:6px 8px;font-size:14px}
+  .luz{outline:4px solid #ff2d7a !important;outline-offset:2px;animation:pulso 1s infinite}
+  @keyframes pulso{50%{outline-color:#ffd0e2}}
   .sug button{font-size:15px;padding:8px 16px;background:#ff8a3d;color:#fff}`;
   document.head.appendChild(st);
   dibujar();
