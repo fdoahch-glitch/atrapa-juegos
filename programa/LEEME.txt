@@ -1,0 +1,26 @@
+ATRAPA JUEGOS - crea videojuegos arrastrando y soltando
+=======================================================
+
+INSTALAR (Windows)
+1. Descomprime este archivo: clic derecho -> "Extraer todo".
+2. Entra a la carpeta AtrapaJuegos y haz doble clic en "Atrapa Juegos.bat".
+   Si Windows muestra "Windows protegió su PC": pulsa "Más información" -> "Ejecutar de todas formas".
+3. Se abre el programa en su propia ventana. La primera vez además deja un
+   acceso directo "Atrapa Juegos" en el escritorio: desde ahora ábrelo desde ahí.
+
+No necesita internet ni instalar nada más (usa Edge, que ya viene en Windows).
+
+CÓMO SE USA
+- Responde las preguntas (qué juego, cómo se ve) y pulsa "¡Empezar a crear!".
+- "Crear nueva pista" abre un lienzo: arrastra al jugador, estrellas, obstáculos,
+  plataformas, enemigos y la meta.
+- "Probar esta pista" la juega al tiro. "Jugar mi juego" juega todo el juego.
+- Godito (el botón verde) te dice qué falta y lo puede hacer por ti.
+- Tu juego se guarda solo. "Guardar una copia" lo guarda en un archivo.
+
+ACTUALIZAR
+En la primera pantalla pulsa "Buscar actualización". Si hay una nueva,
+cierra el programa y haz doble clic en "Actualizar.bat".
+
+MAC O LINUX
+Abre la carpeta app y haz doble clic en index.html (se abre en el navegador).

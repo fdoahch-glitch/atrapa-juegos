@@ -1,4 +1,6 @@
 // Atrapa Juegos Studio - Tarea 1: asistente inicial + "lo que entendí" + proyecto.json
+const VERSION_APP = "1.0.0"; // súbela al publicar y también en version.json
+const URL_VERSION = "https://raw.githubusercontent.com/fdoahch-glitch/atrapa-juegos/main/version.json";
 const NUMEROS = { un:1, uno:1, una:1, dos:2, tres:3, cuatro:4, cinco:5, seis:6, siete:7, ocho:8, nueve:9, diez:10 };
 
 const PASOS = [
@@ -66,7 +68,20 @@ function render() {
       b.className = "op" + (estado.respuestas[p.id] === val ? " sel" : "");
       b.dataset.valor = val;
       b.innerHTML = nombre + (ayuda ? `<small>${ayuda}</small>` : "");
-      b.onclick = () => { estado.respuestas[p.id] = val; render(); };
+      b.onclick = () => { estado.respuestas[p.id] = val; // Compara la versión de este programa con la publicada en GitHub.
+function buscarActualizacion(nota) {
+  nota.textContent = "Buscando…";
+  fetch(URL_VERSION + "?t=" + Date.now()).then((r) => r.json()).then((v) => {
+    const a = String(v.version).split(".").map(Number), b = VERSION_APP.split(".").map(Number);
+    const i = a.findIndex((x, k) => x !== (b[k] || 0));
+    const nueva = i >= 0 && a[i] > (b[i] || 0);
+    nota.innerHTML = nueva
+      ? `¡Hay una versión nueva (${v.version})! Cierra el programa y haz doble clic en <b>Actualizar.bat</b> en la carpeta de Atrapa Juegos.`
+      : `Ya tienes la última versión (${VERSION_APP}).`;
+  }).catch(() => { nota.textContent = "No pude revisar. ¿Hay internet?"; });
+}
+
+render(); };
       cont.appendChild(b);
     });
     main.appendChild(cont);
@@ -117,10 +132,36 @@ function proyecto() {
 }
 
 $("#atras").onclick = () => {
-  if (estado.paso > 0) { estado.paso--; if (PASOS[estado.paso].tipo === "texto") estado.entendido = []; render(); }
+  if (estado.paso > 0) { estado.paso--; if (PASOS[estado.paso].tipo === "texto") estado.entendido = []; // Compara la versión de este programa con la publicada en GitHub.
+function buscarActualizacion(nota) {
+  nota.textContent = "Buscando…";
+  fetch(URL_VERSION + "?t=" + Date.now()).then((r) => r.json()).then((v) => {
+    const a = String(v.version).split(".").map(Number), b = VERSION_APP.split(".").map(Number);
+    const i = a.findIndex((x, k) => x !== (b[k] || 0));
+    const nueva = i >= 0 && a[i] > (b[i] || 0);
+    nota.innerHTML = nueva
+      ? `¡Hay una versión nueva (${v.version})! Cierra el programa y haz doble clic en <b>Actualizar.bat</b> en la carpeta de Atrapa Juegos.`
+      : `Ya tienes la última versión (${VERSION_APP}).`;
+  }).catch(() => { nota.textContent = "No pude revisar. ¿Hay internet?"; });
+}
+
+render(); }
 };
 $("#sigue").onclick = () => {
-  if (estado.paso < PASOS.length - 1) { estado.paso++; render(); return; }
+  if (estado.paso < PASOS.length - 1) { estado.paso++; // Compara la versión de este programa con la publicada en GitHub.
+function buscarActualizacion(nota) {
+  nota.textContent = "Buscando…";
+  fetch(URL_VERSION + "?t=" + Date.now()).then((r) => r.json()).then((v) => {
+    const a = String(v.version).split(".").map(Number), b = VERSION_APP.split(".").map(Number);
+    const i = a.findIndex((x, k) => x !== (b[k] || 0));
+    const nueva = i >= 0 && a[i] > (b[i] || 0);
+    nota.innerHTML = nueva
+      ? `¡Hay una versión nueva (${v.version})! Cierra el programa y haz doble clic en <b>Actualizar.bat</b> en la carpeta de Atrapa Juegos.`
+      : `Ya tienes la última versión (${VERSION_APP}).`;
+  }).catch(() => { nota.textContent = "No pude revisar. ¿Hay internet?"; });
+}
+
+render(); return; }
   window.__proyecto = proyecto();
   abrirEstudio(window.__proyecto);
 };
@@ -133,7 +174,10 @@ function abrirGuardado() {
   try { previo = JSON.parse(localStorage.getItem("atrapa-proyecto") || "null"); } catch (e) { previo = null; }
   d.innerHTML = `${previo ? `<button id="continuar" class="prim">Continuar «${String(previo.titulo || "mi juego").replace(/</g, "&lt;")}»</button>` : ""}
     <button id="abrir-json" class="sec">📂 Abrir una copia guardada</button><input type="file" id="archivo-json" accept=".json,application/json" hidden>
+    <button id="buscar-act" class="sec">🔄 Buscar actualización</button>
+    <span class="nota" id="nota-act"></span>
     <span class="nota">o empieza un juego nuevo respondiendo las preguntas:</span>`;
+  d.querySelector("#buscar-act").onclick = () => buscarActualizacion(d.querySelector("#nota-act"));
   const abrir = (proy) => { document.body.innerHTML = ""; abrirEstudio(proy); };
   if (previo) d.querySelector("#continuar").onclick = () => abrir(previo);
   const inp = d.querySelector("#archivo-json");
@@ -143,6 +187,19 @@ function abrirGuardado() {
     f.text().then((t) => { try { abrir(JSON.parse(t)); } catch (e) { d.querySelector(".nota").textContent = "Ese archivo no es un proyecto válido."; } });
   };
   return d;
+}
+
+// Compara la versión de este programa con la publicada en GitHub.
+function buscarActualizacion(nota) {
+  nota.textContent = "Buscando…";
+  fetch(URL_VERSION + "?t=" + Date.now()).then((r) => r.json()).then((v) => {
+    const a = String(v.version).split(".").map(Number), b = VERSION_APP.split(".").map(Number);
+    const i = a.findIndex((x, k) => x !== (b[k] || 0));
+    const nueva = i >= 0 && a[i] > (b[i] || 0);
+    nota.innerHTML = nueva
+      ? `¡Hay una versión nueva (${v.version})! Cierra el programa y haz doble clic en <b>Actualizar.bat</b> en la carpeta de Atrapa Juegos.`
+      : `Ya tienes la última versión (${VERSION_APP}).`;
+  }).catch(() => { nota.textContent = "No pude revisar. ¿Hay internet?"; });
 }
 
 render();

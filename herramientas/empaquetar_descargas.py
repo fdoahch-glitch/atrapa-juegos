@@ -1,4 +1,4 @@
-"""Arma los .zip de descargas/ (proyecto listo y solo el complemento). El botón "Buscar actualización"
+"""Arma los .zip de descargas/: AtrapaJuegos.zip (el programa visual) y, para modo avanzado, el proyecto Godot y el complemento. El botón "Buscar actualización"
 descarga descargas/atrapa_estudio.zip desde main, así que ejecútalo antes de subir una versión nueva
 (y sube el número de versión en godot-facil/addons/atrapa_estudio/plugin.cfg).
 Uso: python3 herramientas/empaquetar_descargas.py"""
@@ -18,15 +18,15 @@ def empaquetar(nombre, base, carpeta):
 
 empaquetar("godot_facil.zip", raiz, "godot-facil")
 
-# Paquete "todo en uno": lanzador que baja Godot la primera vez + el proyecto.
-with zipfile.ZipFile(salida / "CrearJuego.zip", "w", zipfile.ZIP_DEFLATED) as z:
-    for f in sorted((raiz / "instalador").iterdir()):
-        info = zipfile.ZipInfo("CrearJuego/" + f.name)
-        info.external_attr = (0o755 if f.suffix == ".sh" else 0o644) << 16
-        info.compress_type = zipfile.ZIP_DEFLATED
-        z.writestr(info, f.read_bytes())
-    for f in sorted((raiz / "godot-facil").rglob("*")):
-        if f.is_file() and ".godot" not in f.parts:
-            z.write(f, "CrearJuego/" + f.relative_to(raiz).as_posix())
-print("CrearJuego.zip", (salida / "CrearJuego.zip").stat().st_size, "bytes")
+# El programa visual: "Atrapa Juegos.bat" abre app/index.html en su propia ventana (Edge en modo aplicación).
+APP = ["index.html", "style.css", "icono.ico", "version.json"] + [p.name for p in sorted(raiz.glob("*.js"))]
+with zipfile.ZipFile(salida / "AtrapaJuegos.zip", "w", zipfile.ZIP_DEFLATED) as z:
+    for f in sorted((raiz / "programa").iterdir()):
+        datos = f.read_bytes()
+        if f.suffix in (".bat", ".txt"):  # Windows quiere saltos de línea CRLF
+            datos = datos.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+        z.writestr("AtrapaJuegos/" + f.name, datos)
+    for n in APP:
+        z.write(raiz / n, "AtrapaJuegos/app/" + n)
+print("AtrapaJuegos.zip", (salida / "AtrapaJuegos.zip").stat().st_size, "bytes")
 empaquetar("atrapa_estudio.zip", raiz / "godot-facil/addons", "atrapa_estudio")
