@@ -1,19 +1,20 @@
 # Cómo instalar y probar "Crear juego"
 
-## Lo que necesitas
-- Un computador con Windows, Mac o Linux.
-- **Godot 4.3 o más nuevo** (gratis): https://godotengine.org/download
-  Descarga la versión normal (no la ".NET"). No se instala: se descomprime y se abre.
-
-## Pasos
-1. Descarga **godot_facil.zip**:
-   https://github.com/fdoahch-glitch/atrapa-juegos/raw/main/descargas/godot_facil.zip
-2. Descomprímelo (clic derecho → "Extraer todo"). Queda una carpeta llamada `godot-facil`.
-3. Abre Godot. En la ventana de proyectos pulsa **Importar**.
-4. Busca la carpeta `godot-facil`, elige el archivo **project.godot** y pulsa **Importar y editar**.
-5. Godot se abre en la pestaña **Crear juego** (arriba, al centro).
-   Responde las preguntas y pulsa **¡Crear mi juego!**
+## Instalar en Windows (una sola descarga)
+1. Descarga **CrearJuego.zip**:
+   https://github.com/fdoahch-glitch/atrapa-juegos/raw/main/descargas/CrearJuego.zip
+2. Descomprímelo (clic derecho → "Extraer todo").
+3. Entra a la carpeta **CrearJuego** y haz doble clic en **Crear juego.bat**.
+4. La primera vez descarga Godot 4.7.2 (unos 86 MB, solo una vez). Después se abre solo.
+   Si Windows dice "Windows protegió su PC", pulsa "Más información" → "Ejecutar de todas formas".
+5. Se abre la pestaña **Crear juego**: responde las preguntas y pulsa **¡Crear mi juego!**
 6. Pulsa **▶ Jugar mi juego**. Flechas para moverte, Espacio para saltar, Esc para pausar.
+
+Cada vez que quieras volver a crear, haz doble clic en **Crear juego.bat**.
+
+**Linux:** en la carpeta CrearJuego ejecuta `sh crear_juego.sh`.
+**Mac:** descarga Godot desde https://godotengine.org/download, ábrelo, pulsa **Importar** y elige
+`CrearJuego/godot-facil/project.godot`.
 
 ## Probar más cosas
 - Toca **Mundo 1** y arrastra piezas desde el panel **Piezas** (izquierda) al mundo.

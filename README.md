@@ -2,7 +2,8 @@
 
 > **Nuevo (recomendado): "Crear juego" dentro de Godot.** La carpeta [`godot-facil/`](godot-facil/LEEME.md) es un
 > proyecto de Godot con un complemento que vuelve Godot fácil: pestaña "Crear juego", piezas para arrastrar,
-> ajustes con deslizadores y Godito. **Instalación paso a paso: [INSTALAR.md](INSTALAR.md).**
+> ajustes con deslizadores y Godito. **Descarga todo en uno (Windows):
+> [CrearJuego.zip](https://github.com/fdoahch-glitch/atrapa-juegos/raw/main/descargas/CrearJuego.zip)** · pasos en [INSTALAR.md](INSTALAR.md).
 > Lo de abajo es el prototipo web, que sigue funcionando.
 
 Un creador de videojuegos muy fácil de usar (pensado para que hasta un niño lo entienda) que genera
