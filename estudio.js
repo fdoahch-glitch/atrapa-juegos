@@ -175,9 +175,16 @@ function pendientes(cur) {
   if (TIPOS[cur.tipo].mundo) {
     const out = [];
     if (!cur.camara) out.push({ m: "Falta elegir la cámara", c: "Decide cómo se verá el mundo. Si no sabes, usa la primera.", h: "camara", accion: () => { cur.camara = CAMARAS[P.formato][0]; } });
-    const a = ajustes(cur);
-    if (a.coleccionables === 0) out.push({ m: "No hay nada que recoger", c: `Agrega ${a.nombreColeccionable.toLowerCase()} para que sea más entretenido.`, h: "coleccionables", accion: () => { cur.ajustes = { ...cur.ajustes, coleccionables: BASE[P.formato].coleccionables }; } });
-    if (a.obstaculos === 0) out.push({ m: "No hay obstáculos", c: "Sin obstáculos no hay desafío.", h: "obstaculos", accion: () => { cur.ajustes = { ...cur.ajustes, obstaculos: BASE[P.formato].obstaculos }; } });
+    const pz = asegurarPiezas(cur), modo = modoMundo(cur), g = geoPista(cur);
+    const hayP = (t) => pz.some((p) => p.t === t);
+    const ultimo = () => pz.reduce((m, p) => Math.max(m, modo === "carriles" ? p.y : p.x), 0);
+    const centro = () => (modo === "lateral" ? [Math.round(ultimo() + 300), Math.round(g.suelo - 150)] : modo === "carriles" ? [0, Math.round(ultimo() + 15)] : [+(g.lado / 2).toFixed(1), +(g.lado / 2).toFixed(1)]);
+    const poner = (t, n) => () => { for (let i = 0; i < n; i++) { const [x, y] = centro(); const p = nuevaPieza(t, modo === "carriles" ? (i % 3) - 1 : x, t === "obstaculo" && modo === "lateral" ? g.suelo - 30 : y); if (modo === "arriba") { p.x = +(1 + Math.random() * (g.lado - 2)).toFixed(1); p.y = +(1 + Math.random() * (g.lado - 2)).toFixed(1); } pz.push(p); } };
+    const nombre = ajustes(cur).nombreColeccionable.toLowerCase();
+    if (modo !== "carriles" && !hayP("jugador")) out.push({ m: "Falta el jugador", c: "Arrastra al 🧒 Jugador donde empieza la pista.", h: "pieza-jugador", accion: () => { const [x, y] = modo === "lateral" ? [150, g.suelo - 40] : [g.lado / 2, g.lado - 2]; pz.push(nuevaPieza("jugador", x, y)); } });
+    if (!hayP("meta")) out.push({ m: "Falta la meta", c: "Sin 🏁 meta no se puede ganar.", h: "pieza-meta", accion: () => { const a = ajustes(cur); pz.push(modo === "lateral" ? nuevaPieza("meta", a.longitud, g.suelo - 120) : modo === "carriles" ? nuevaPieza("meta", 0, a.longitud) : nuevaPieza("meta", g.lado / 2, 2)); } });
+    if (!hayP("moneda")) out.push({ m: "No hay nada que recoger", c: `Pon ${nombre} ⭐ para sumar puntos.`, h: "pieza-moneda", accion: poner("moneda", 5) });
+    if (!hayP("obstaculo") && !hayP("enemigo")) out.push({ m: "No hay obstáculos", c: "Sin 🌵 obstáculos la pista es muy fácil.", h: "pieza-obstaculo", accion: poner("obstaculo", 3) });
     return out;
   }
   const caps = cur.capas, out = [];
@@ -216,7 +223,7 @@ function pendientes(cur) {
   return out;
 }
 
-const DONDE = { camara: ["«¿Qué cámara usará este mundo?»", "#camara"], coleccionables: ["«Objetos para recoger»", "[data-m=coleccionables]"], obstaculos: ["«Obstáculos»", "[data-m=obstaculos]"], fondo: ["+ Fondo", "[data-nueva=fondo]"], texto: ["+ Texto", "[data-nueva=texto]"], boton: ["+ Botón", "[data-nueva=boton]"], destino: ["«Al presionar ir a» en Propiedades", "[data-p=destino]"] };
+const DONDE = { camara: ["«Cámara»", "#camara"], "pieza-jugador": ["la ficha 🧒 Jugador, arriba del lienzo", "[data-pieza=jugador]"], "pieza-meta": ["la ficha 🏁 Meta, arriba del lienzo", "[data-pieza=meta]"], "pieza-moneda": ["la ficha ⭐, arriba del lienzo", "[data-pieza=moneda]"], "pieza-obstaculo": ["la ficha 🌵 Obstáculo, arriba del lienzo", "[data-pieza=obstaculo]"], fondo: ["+ Fondo", "[data-nueva=fondo]"], texto: ["+ Texto", "[data-nueva=texto]"], boton: ["+ Botón", "[data-nueva=boton]"], destino: ["«Al presionar ir a» en Propiedades", "[data-p=destino]"] };
 
 function godito(cur) {
   document.getElementById("godito")?.remove(); document.getElementById("godito-btn")?.remove();
@@ -229,7 +236,7 @@ function godito(cur) {
   let cuerpo;
   if (sel === "@personajes") cuerpo = `<p>Aquí eliges los personajes. ${P.personajes.length > 1 ? "Después pon un botón para cada uno en «Elección de personajes»." : "Si tu juego tiene varios, agrégalos con «+ Agregar personaje»."}</p>`;
   else if (!cur) cuerpo = "<p>Aún no hay pantallas. Agrega la primera con el asistente de la derecha.</p>";
-  else if (TIPOS[cur.tipo].mundo && !pend.length) cuerpo = `<p>¡<b>${esc(cur.nombre)}</b> está listo para jugar! Pulsa <b>▶ Probar este mundo</b> o cambia la velocidad y los colores.</p>`;
+  else if (TIPOS[cur.tipo].mundo && !pend.length) cuerpo = `<p>¡<b>${esc(cur.nombre)}</b> está lista para jugar! Pulsa <b>▶ Probar esta pista</b>. Idea: agrega un 👾 enemigo o una 🟫 plataforma.</p>`;
   else if (!pend.length) cuerpo = `<p>¡Esta pantalla está completa! Puedes mejorarla con imágenes o ir a la siguiente.</p>`;
   else cuerpo = pend.map((p, i) => `<div class="gd-item"><b>${p.m}</b><p>${p.c}</p>
       <button data-gd="mostrar" data-i="${i}">Sí, ¿dónde está?</button><button data-gd="hacer" data-i="${i}">Hazlo por mí</button></div>`).join("");
@@ -389,7 +396,7 @@ function abrirEstudio(proy) {
   .acciones{display:flex;flex-direction:column;gap:8px;margin-top:16px}.acciones button{font-size:15px;padding:10px}
   .verde{background:#3aa86b !important}.peq{font-size:13px;padding:6px 10px;margin-top:14px}
   details summary{cursor:pointer;font-size:13px;color:#777;margin-top:8px}code{background:#f3f0ea;padding:1px 4px;border-radius:4px}
-  ${CSS_MUNDOS}${CSS_PROBAR}`;
+  ${CSS_MUNDOS}${CSS_PROBAR}${CSS_PISTA}`;
   document.head.appendChild(st);
   dibujar();
 }

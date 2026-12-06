@@ -98,11 +98,25 @@ with sync_playwright() as p:
 
     # editor de mundos: cambiar vidas y probar este mundo
     pg.click(".lienzo-item:has-text('Mundo 1')")
+    # lienzo de pista: un toque en la paleta pone la pieza, y arrastrar también
+    antes = pg.locator("#pista .pz").count()
+    pg.click("[data-pieza=obstaculo]")
+    src = pg.locator("[data-pieza=enemigo]").bounding_box(); dst = pg.locator("#pista-scroll").bounding_box()
+    pg.mouse.move(src["x"] + 10, src["y"] + 10); pg.mouse.down()
+    pg.mouse.move(dst["x"] + dst["width"] / 2, dst["y"] + 150, steps=8); pg.mouse.up()
+    assert pg.locator("#pista .pz").count() == antes + 2
+    pg.click("[data-pz-acc=borrar]")
+    assert pg.locator("#pista .pz").count() == antes + 1
+    pg.click("details.mas summary")
     pg.fill("[data-m=nombreColeccionable]", "Huevitos"); pg.press("[data-m=nombreColeccionable]", "Tab")
     pg.locator("input[type=range][data-m=vidas]").fill("5")
     m1 = next(l for l in pg.evaluate("window.__proyecto")["lienzos"] if l["nombre"] == "Mundo 1")
     assert m1["ajustes"]["vidas"] == 5 and m1["ajustes"]["nombreColeccionable"] == "Huevitos", m1
     foto(pg, "2_mundo")
+    pg.click("#probar-mundo")
+    assert pg.locator("#pr-canvas").count() == 1
+    pg.wait_for_timeout(400)
+    pg.click("#pr-cerrar")
 
     # Probar: portada -> Jugar -> personajes -> elegir -> mundo -> pausa -> continuar
     pg.click("#btn-probar")
