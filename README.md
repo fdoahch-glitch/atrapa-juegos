@@ -2,7 +2,8 @@
 
 > **Nuevo (recomendado): "Crear juego" dentro de Godot.** La carpeta [`godot-facil/`](godot-facil/LEEME.md) es un
 > proyecto de Godot con un complemento que vuelve Godot fácil: pestaña "Crear juego", piezas para arrastrar,
-> ajustes con deslizadores y Godito. Lo de abajo es el prototipo web, que sigue funcionando.
+> ajustes con deslizadores y Godito. **Instalación paso a paso: [INSTALAR.md](INSTALAR.md).**
+> Lo de abajo es el prototipo web, que sigue funcionando.
 
 Un creador de videojuegos muy fácil de usar (pensado para que hasta un niño lo entienda) que genera
 **proyectos de Godot 4 reales**. Godot queda intacto: lo que creas aquí se abre en el editor oficial

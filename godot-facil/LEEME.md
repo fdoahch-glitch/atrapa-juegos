@@ -19,6 +19,10 @@ solo se agregan paneles amigables encima.
 - **Godito** (panel derecho): mira lo que estás editando y te dice qué falta. «¿Dónde está?» marca la pieza en
   rosado y «Hazlo por mí» la agrega.
 
+## Actualizar
+En la pestaña **Crear juego**, abajo, pulsa **Buscar actualización**: si hay una versión nueva la instala
+y reinicia Godot. Tus pantallas y mundos no se tocan.
+
 ## Usarlo en otro proyecto de Godot
 Copia la carpeta `addons/atrapa_estudio` a tu proyecto y actívalo en
 **Proyecto → Configuración del proyecto → Plugins → Crear juego**.

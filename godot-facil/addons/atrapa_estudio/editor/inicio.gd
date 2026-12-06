@@ -4,9 +4,12 @@ extends ScrollContainer
 
 const UI := preload("ui.gd")
 const Crear := preload("crear.gd")
+const Actualizar := preload("actualizar.gd")
 
 var plugin: EditorPlugin
 var _caja: VBoxContainer
+var _actualizador: Node
+var _estado_actualizacion := ""
 var _respuestas := {"genero": "plataformas", "formato": "2d", "vertical": true, "mundos": 2, "personajes": 1}
 
 
@@ -22,6 +25,12 @@ func _ready() -> void:
 	for lado in ["left", "right", "top", "bottom"]:
 		margen.add_theme_constant_override("margin_" + lado, int(UI.s(28)))
 	add_child(margen)
+	_actualizador = Actualizar.new()
+	add_child(_actualizador)
+	_actualizador.connect("aviso", func(t: String) -> void:
+		_estado_actualizacion = t
+		_avisar(t)
+		refrescar())
 	_caja = VBoxContainer.new()
 	_caja.add_theme_constant_override("separation", int(UI.s(16)))
 	margen.add_child(_caja)
@@ -40,6 +49,23 @@ func refrescar() -> void:
 		_tablero()
 	else:
 		_asistente()
+	_zona_actualizar()
+
+
+func _zona_actualizar() -> void:
+	var fila := HFlowContainer.new()
+	fila.add_theme_constant_override("h_separation", int(UI.s(12)))
+	var b := UI.boton("Buscar actualización", Color("#6b5b95"), 56, 17)
+	b.custom_minimum_size.x = UI.s(240)
+	b.tooltip_text = "Revisa en internet si hay una versión nueva de Crear juego y la instala."
+	b.pressed.connect(func() -> void: _actualizador.call("buscar"))
+	fila.add_child(b)
+	var t := UI.texto("Versión %s. %s" % [Actualizar.version_actual(), _estado_actualizacion], 15)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	fila.add_child(t)
+	_caja.add_child(HSeparator.new())
+	_caja.add_child(fila)
 
 
 # ---------- Asistente para empezar ----------
