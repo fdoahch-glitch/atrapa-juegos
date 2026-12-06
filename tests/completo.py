@@ -137,6 +137,8 @@ with sync_playwright() as p:
     assert pg.locator("#probar").count() == 0
 
     # Exportar: descarga un .zip válido con un proyecto Godot coherente
+    assert pg.locator("#btn-exportar").count() == 0  # Godot no se ve salvo en modo avanzado
+    pg.check("#avanzado")
     with pg.expect_download() as d:
         pg.click("#btn-exportar")
     datos = pathlib.Path(d.value.path()).read_bytes()

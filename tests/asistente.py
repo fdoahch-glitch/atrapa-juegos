@@ -18,9 +18,14 @@ with sync_playwright() as p:
     # agregar mundo desde el asistente y elegir cámara
     pg.click("#asistente [data-add=mundo]")
     assert pg.inner_text("#panel-lienzos").count("Mundo 1") == 1
-    assert "Cámara pendiente" in pg.inner_text("#asistente")
-    pg.select_option("#camara", "Carriles desde atrás")
+    # la pista ya trae una vista elegida; se puede cambiar
     assert "Cámara pendiente" not in pg.inner_text("#asistente")
+    pg.select_option("#camara", "Isométrica")
+    pg.select_option("#camara", "Carriles desde atrás")
+    # botón grande "Crear nueva pista"
+    pg.click("#crear-pista")
+    assert "Pista 2" in pg.inner_text("#panel-lienzos") and pg.locator("#pista").count() == 1
+    pg.click("#btn-borrar-lienzo")
     proy = pg.evaluate("window.__proyecto")
     assert [l["nombre"] for l in proy["lienzos"]] == ["Portada", "Mundo 1"]
     assert proy["lienzos"][1]["camara"] == "Carriles desde atrás"

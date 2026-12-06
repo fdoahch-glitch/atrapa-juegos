@@ -3,15 +3,15 @@ const NUMEROS = { un:1, uno:1, una:1, dos:2, tres:3, cuatro:4, cinco:5, seis:6, 
 
 const PASOS = [
   { id: "genero", titulo: "¿Qué videojuego quieres crear?", opciones: [
-    ["carreras","Carreras"],["plataformas","Plataformas"],["aventura","Aventuras"],["mundo_abierto","Mundo abierto"],
-    ["supervivencia","Supervivencia"],["rpg","RPG"],["terror","Terror"],["accion","Acción"],
-    ["simulacion","Simulación"],["educativo","Educativo"],["cartas","Cartas"],["otro","Otro"] ] },
-  { id: "formato", titulo: "¿En qué estilo?", opciones: [
-    ["2d","2D"],["2.5d","2.5D","Mundo 3D visto de lado o con carriles"],["3d","3D"] ] },
-  { id: "dispositivo", titulo: "¿Para qué dispositivo?", opciones: [
-    ["movil","Teléfono"],["pc","PC"],["ambos","Teléfono y PC"] ] },
-  { id: "orientacion", titulo: "¿Pantalla vertical u horizontal?", opciones: [
-    ["vertical","Vertical"],["horizontal","Horizontal"],["adaptable","Adaptable"] ] },
+    ["carreras","🏎 Carreras"],["plataformas","🦘 Saltar plataformas"],["aventura","🗺 Aventuras"],["mundo_abierto","🌎 Mundo abierto"],
+    ["supervivencia","🏕 Supervivencia"],["rpg","🧙 Héroes y misiones"],["terror","👻 Miedo"],["accion","💥 Acción"],
+    ["simulacion","🏗 Construir y cuidar"],["educativo","📚 Aprender jugando"],["cartas","🃏 Cartas"],["otro","✨ Otro"] ] },
+  { id: "formato", titulo: "¿Cómo se ve tu juego?", opciones: [
+    ["2d","🖼 Plano","Como un dibujo: corres de lado y saltas"],["2.5d","🛣 Pista con carriles","Corres hacia adelante y cambias de carril"],["3d","🧊 Mundo 3D","Te mueves por todos lados"] ] },
+  { id: "dispositivo", titulo: "¿Dónde vas a jugar?", opciones: [
+    ["movil","📱 Teléfono"],["pc","💻 Computador"],["ambos","📱💻 Los dos"] ] },
+  { id: "orientacion", titulo: "¿Cómo tomas la pantalla?", opciones: [
+    ["vertical","▯ De pie"],["horizontal","▭ Acostada"],["adaptable","🔄 Como sea"] ] },
   { id: "idea", titulo: "Cuéntame tu idea", tipo: "texto" },
   { id: "entendi", titulo: "Esto es lo que entendí", tipo: "resumen" },
 ];
@@ -54,7 +54,7 @@ function render() {
   const p = PASOS[estado.paso];
   barra();
   $("#atras").disabled = estado.paso === 0;
-  $("#sigue").textContent = estado.paso === PASOS.length - 1 ? "Guardar proyecto" : "Siguiente →";
+  $("#sigue").textContent = estado.paso === PASOS.length - 1 ? "¡Empezar a crear! →" : "Siguiente →";
   main.innerHTML = `<h2>${p.titulo}</h2>`;
   if (estado.paso === 0) main.appendChild(abrirGuardado());
 
@@ -132,7 +132,7 @@ function abrirGuardado() {
   let previo = null;
   try { previo = JSON.parse(localStorage.getItem("atrapa-proyecto") || "null"); } catch (e) { previo = null; }
   d.innerHTML = `${previo ? `<button id="continuar" class="prim">Continuar «${String(previo.titulo || "mi juego").replace(/</g, "&lt;")}»</button>` : ""}
-    <button id="abrir-json" class="sec">Abrir proyecto.json</button><input type="file" id="archivo-json" accept=".json,application/json" hidden>
+    <button id="abrir-json" class="sec">📂 Abrir una copia guardada</button><input type="file" id="archivo-json" accept=".json,application/json" hidden>
     <span class="nota">o empieza un juego nuevo respondiendo las preguntas:</span>`;
   const abrir = (proy) => { document.body.innerHTML = ""; abrirEstudio(proy); };
   if (previo) d.querySelector("#continuar").onclick = () => abrir(previo);

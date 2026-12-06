@@ -44,7 +44,7 @@ function editorMundo(cur) {
   const check = (k, txt, ayuda) => `<label class="chk"><input type="checkbox" data-m="${k}" ${a[k] ? "checked" : ""}> ${txt} <small>${ayuda}</small></label>`;
   return `<div class="mundo-ed">
     <div class="mundo-top"><button id="probar-mundo" class="prim grande">▶ Probar esta pista</button>
-      <label>Cámara <select id="camara"><option value="">Elegir…</option>${CAMARAS[P.formato].map((c) => `<option ${cur.camara === c ? "selected" : ""}>${c}</option>`).join("")}</select></label></div>
+      <label>📷 Vista <select id="camara"><option value="">Elegir…</option>${CAMARAS[P.formato].map((c) => `<option ${cur.camara === c ? "selected" : ""}>${c}</option>`).join("")}</select></label></div>
     ${editorPista(cur)}
     <details class="mas" ${av || masAbierto ? "open" : ""}><summary>⚙ Más ajustes (velocidad, vidas, colores…)</summary>
     <div class="mundo-cols">

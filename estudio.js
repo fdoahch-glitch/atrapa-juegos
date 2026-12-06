@@ -20,6 +20,8 @@ let P = null;      // proyecto
 let sel = null;    // id de lienzo seleccionado
 let seq = 0;
 let capaSel = null; // id de capa seleccionada
+let eligePantalla = false; // muestra la lista de pantallas para crear
+const ICONO = { inicio: "🏠", personajes: "🧍", tienda: "🛒", mundo: "🌍", dificultad: "🎚", pausa: "⏸", gameover: "💀", resultados: "🏆" };
 
 const tiene = (tipo) => P.lienzos.filter((l) => l.tipo === tipo);
 const hay = (clave) => P.elementos.find((e) => e.clave === clave);
@@ -45,7 +47,7 @@ function sugerencias() {
 
 function agregar(tipo, nombre) {
   const l = { id: "l" + ++seq, tipo, nombre: nombre || TIPOS[tipo].nombre };
-  if (TIPOS[tipo].mundo) { l.camara = ""; l.ajustes = {}; }
+  if (TIPOS[tipo].mundo) { l.camara = P.formato === "2d" ? CAMARAS["2d"][1] : CAMARAS[P.formato][0]; l.ajustes = {}; } // cámara por defecto: nadie tiene que elegirla
   else l.capas = [];
   capaSel = null;
   P.lienzos.push(l);
@@ -110,7 +112,7 @@ function propiedades(c, cur) {
 function centro(cur) {
   if (sel === "@personajes") return editorPersonajes();
   if (!cur) return `<div class="lienzo-vacio">Elige o agrega un lienzo para empezar.</div>`;
-  const cab = `<input id="nombre-lienzo" value="${esc(cur.nombre)}"><p class="nota">Tipo: ${TIPOS[cur.tipo].nombre}</p>`;
+  const cab = `<input id="nombre-lienzo" value="${esc(cur.nombre)}" title="Cambia el nombre">${P.avanzado ? `<p class="nota">Tipo: ${TIPOS[cur.tipo].nombre}</p>` : ""}`;
   if (TIPOS[cur.tipo].mundo) return cab + editorMundo(cur);
   const t = TAM();
   const capa = cur.capas.find((c) => c.id === capaSel);
@@ -269,7 +271,7 @@ function etapas() {
     { id: "personajes", n: "🧍 Personajes", ok: P.personajes.length > 0 && P.personajesVistos, ir: () => (sel = "@personajes") },
     { id: "mundos", n: "🌍 Mundos", ok: mu.length > 0 && mu.every((l) => !pendientes(l).length), ir: () => mu[0] && (sel = mu[0].id) },
     { id: "probar", n: "▶ Probar", ok: !!P.probado, ir: () => abrirProbar() },
-    { id: "exportar", n: "📦 Exportar a Godot", ok: !!P.exportado, ir: () => exportar() },
+    ...(P.avanzado ? [{ id: "exportar", n: "📦 Exportar a Godot", ok: !!P.exportado, ir: () => exportar() }] : []),
   ];
 }
 
@@ -289,31 +291,36 @@ function dibujar() {
   const { sin, faltan } = sugerencias();
   const et = etapas(), sig = et.find((e) => !e.ok);
   document.body.innerHTML = `
-  <header><input id="titulo" value="${esc(P.titulo || "Mi juego")}" title="Nombre del juego"><span class="nota-h">${P.genero} · ${P.formato} · ${P.orientacion}</span>
+  <header><input id="titulo" value="${esc(P.titulo || "Mi juego")}" title="Nombre del juego">${P.avanzado ? `<span class="nota-h">${P.genero} · ${P.formato} · ${P.orientacion}</span>` : ""}
     <label class="modo"><input type="checkbox" id="avanzado" ${P.avanzado ? "checked" : ""}> Modo avanzado</label></header>
   <nav id="etapas">${et.map((e) => `<button data-etapa="${e.id}" class="${e.ok ? "ok" : ""} ${sig && sig.id === e.id ? "sig" : ""}">${e.ok ? "✓ " : ""}${e.n}</button>`).join("<span>›</span>")}</nav>
   <div id="estudio">
     <aside id="panel-lienzos">
-      <h3>Lienzos</h3>
-      ${P.lienzos.map((l) => `<div class="lienzo-item ${l.id === sel ? "sel" : ""}" data-id="${l.id}">${TIPOS[l.tipo].mundo ? "🌍 " : ""}${l.nombre}</div>`).join("") || "<p class='nota'>Aún no hay lienzos.</p>"}
-      <select id="tipo-nuevo">${Object.entries(TIPOS).map(([k, v]) => `<option value="${k}">${v.nombre}</option>`).join("")}</select>
-      <button id="btn-agregar" class="prim">+ Agregar lienzo</button>
+      <div class="crear">
+        <button id="crear-pista" class="crear-g">🌍<span>Crear nueva pista</span></button>
+        <button id="crear-pantalla" class="crear-g ${eligePantalla ? "abierto" : ""}">🖼<span>Crear pantalla</span></button>
+      </div>
+      ${eligePantalla ? `<div class="elige-p">${Object.entries(TIPOS).filter(([, v]) => !v.mundo).map(([k, v]) => `<button data-nueva="${k}">${ICONO[k]} ${v.nombre}</button>`).join("")}</div>` : ""}
+      <h3>Mi juego</h3>
+      ${P.lienzos.map((l) => `<div class="lienzo-item ${l.id === sel ? "sel" : ""}" data-id="${l.id}">${ICONO[l.tipo]} ${esc(l.nombre)}</div>`).join("") || "<p class='nota'>Aún está vacío. Pulsa «Crear nueva pista».</p>"}
+      ${P.avanzado ? `<select id="tipo-nuevo">${Object.entries(TIPOS).map(([k, v]) => `<option value="${k}">${v.nombre}</option>`).join("")}</select>
+      <button id="btn-agregar" class="prim">+ Agregar lienzo</button>` : ""}
       <h3>Personajes</h3>
       <div class="lienzo-item ${sel === "@personajes" ? "sel" : ""}" id="item-personajes">🧍 Personajes (${P.personajes.length})</div>
-      ${cur ? `<button id="btn-borrar-lienzo" class="sec peq">🗑 Borrar este lienzo</button>` : ""}
+      ${cur ? `<button id="btn-borrar-lienzo" class="sec peq">🗑 Borrar ${TIPOS[cur.tipo].mundo ? "esta pista" : "esta pantalla"}</button>` : ""}
     </aside>
     <section id="centro">
       ${centro(cur)}
     </section>
     <aside id="asistente">
-      <h3>Asistente</h3>
+      <h3>Ideas para tu juego</h3>
       ${sin ? `<div class="sug"><b>Cámara pendiente</b><p>${sin.nombre} aún no tiene cámara. Selecciónalo y elige una.</p><button data-ir="${sin.id}">Ir a ${sin.nombre}</button></div>` : ""}
       ${faltan.slice(0, 3).map((f, i) => `<div class="sug"><b>${i === 0 && !sin ? "Siguiente paso: " : ""}${f.nombre}</b><p>${f.porque}</p><button data-add="${f.tipo}" data-nombre="${f.nombre}">Agregar</button></div>`).join("")}
-      ${!sin && !faltan.length ? `<div class="sug"><b>Siguiente paso: ${sig ? sig.n : "¡terminado!"}</b><p>${sig ? "Pulsa la etapa marcada arriba." : "Tu juego está listo. Puedes seguir mejorándolo o abrirlo en Godot."}</p></div>` : ""}
+      ${!sin && !faltan.length ? `<div class="sug"><b>Siguiente paso: ${sig ? sig.n : "¡terminado!"}</b><p>${sig ? "Pulsa la etapa marcada arriba." : "¡Tu juego está listo! Pulsa ▶ Jugar mi juego para jugarlo de principio a fin."}</p></div>` : ""}
       <div class="acciones">
-        <button id="btn-probar" class="prim">▶ Probar el juego</button>
-        <button id="btn-exportar" class="prim verde">📦 Exportar a Godot</button>
-        <button id="guardar" class="sec">💾 Guardar proyecto.json</button>
+        <button id="btn-probar" class="prim grande-a">▶ Jugar mi juego</button>
+        <button id="guardar" class="sec">💾 Guardar una copia</button>
+        ${P.avanzado ? `<button id="btn-exportar" class="prim verde">📦 Exportar a Godot</button>` : ""}
       </div>
       ${P.avanzado ? `<p class="nota">Modo avanzado: el .zip es un proyecto Godot 4 normal. Ábrelo en el editor de Godot para usar todas sus herramientas (escenas, nodos, GDScript, física, animación, exportar a Android/PC/web).</p>` : ""}
     </aside>
@@ -323,7 +330,11 @@ function dibujar() {
   document.querySelectorAll("[data-ir]").forEach((e) => (e.onclick = () => { sel = e.dataset.ir; dibujar(); }));
   document.querySelectorAll("[data-add]").forEach((e) => (e.onclick = () => agregar(e.dataset.add, e.dataset.nombre)));
   document.querySelectorAll("[data-etapa]").forEach((e) => (e.onclick = () => { const x = et.find((y) => y.id === e.dataset.etapa); if (x.ir) { x.ir(); if (!PR.on) dibujar(); } }));
-  document.getElementById("btn-agregar").onclick = () => agregar(document.getElementById("tipo-nuevo").value);
+  const ag = document.getElementById("btn-agregar");
+  if (ag) ag.onclick = () => agregar(document.getElementById("tipo-nuevo").value);
+  document.getElementById("crear-pista").onclick = () => { eligePantalla = false; agregar("mundo", `Pista ${tiene("mundo").length + 1}`); };
+  document.getElementById("crear-pantalla").onclick = () => { eligePantalla = !eligePantalla; dibujar(); };
+  document.querySelectorAll("[data-nueva]").forEach((e) => (e.onclick = () => { eligePantalla = false; agregar(e.dataset.nueva); }));
   const borrar = document.getElementById("btn-borrar-lienzo");
   if (borrar) borrar.onclick = () => {
     P.lienzos = P.lienzos.filter((l) => l.id !== cur.id);
@@ -333,7 +344,8 @@ function dibujar() {
   document.getElementById("titulo").onchange = (e) => { P.titulo = e.target.value || "Mi juego"; dibujar(); };
   document.getElementById("avanzado").onchange = (e) => { P.avanzado = e.target.checked; dibujar(); };
   document.getElementById("btn-probar").onclick = () => abrirProbar();
-  document.getElementById("btn-exportar").onclick = exportar;
+  const ex = document.getElementById("btn-exportar");
+  if (ex) ex.onclick = exportar;
   const nom = document.getElementById("nombre-lienzo");
   if (nom) nom.onchange = () => { cur.nombre = nom.value || cur.nombre; dibujar(); };
   const cam = document.getElementById("camara");
@@ -342,7 +354,7 @@ function dibujar() {
   document.getElementById("guardar").onclick = () => {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(P, null, 2)], { type: "application/json" }));
-    a.download = "proyecto.json";
+    a.download = `${(P.titulo || "mi juego").replace(/[\\/:*?"<>|]/g, "")}.json`;
     a.click();
   };
   godito(cur);
@@ -364,6 +376,13 @@ function abrirEstudio(proy) {
   #asistente{background:#fff;border-left:1px solid #eee}
   .lienzo-item{padding:10px 12px;border-radius:10px;cursor:pointer;margin:6px 0;background:#fff7e6}
   .lienzo-item.sel{background:#ff8a3d;color:#fff;font-weight:700}
+  .lienzo-item{font-size:17px}
+  .crear{display:grid;gap:10px;margin-bottom:8px}
+  .crear-g{display:flex;align-items:center;gap:10px;font-size:30px;padding:12px 14px;border-radius:16px;background:#3aa86b;color:#fff;box-shadow:0 4px 0 #2b7d4f;text-align:left}
+  .crear-g span{font-size:17px;font-weight:700}.crear-g:active{transform:translateY(3px);box-shadow:0 1px 0 #2b7d4f}
+  #crear-pantalla{background:#4a90e2;box-shadow:0 4px 0 #2f6db5}#crear-pantalla.abierto{outline:3px solid #2f6db5}
+  .elige-p{display:grid;gap:6px;margin:4px 0 10px}.elige-p button{text-align:left;font-size:15px;padding:9px 10px;background:#eaf2fd;border-radius:10px}
+  .grande-a{font-size:20px;padding:14px}
   #panel-lienzos select,#centro select{width:100%;padding:8px;font-size:15px;margin:8px 0}
   #nombre-lienzo{font-size:24px;font-weight:700;border:0;border-bottom:3px solid #ffd2ad;background:transparent;width:100%}
   .lienzo-vacio{margin-top:20px;border:3px dashed #ffd2ad;border-radius:14px;padding:60px 20px;text-align:center;color:#888}

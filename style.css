@@ -7,8 +7,8 @@ header h1{margin:0;font-size:22px}
 #progreso span.on{background:#fff}
 main{flex:1;padding:28px;max-width:900px;width:100%;margin:0 auto}
 main h2{margin-top:0;font-size:26px}
-.opciones{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
-.op{border:3px solid #ffd2ad;background:#fff;border-radius:14px;padding:18px 12px;font-size:17px;cursor:pointer;text-align:center}
+.opciones{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.op{border:3px solid #ffd2ad;background:#fff;border-radius:18px;padding:22px 12px;font-size:20px;box-shadow:0 4px 0 #ffd2ad;cursor:pointer;text-align:center}
 .op small{display:block;color:#777;margin-top:6px;font-size:13px}
 .op.sel{border-color:#ff8a3d;background:#ffe9d6;font-weight:700}
 textarea{width:100%;min-height:200px;font-size:17px;padding:12px;border:3px solid #ffd2ad;border-radius:14px;font-family:inherit}
