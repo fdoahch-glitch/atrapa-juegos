@@ -2,9 +2,9 @@
 extends Node
 ## Busca una versión nueva del complemento en GitHub y la instala.
 
-const REPO := "fdoahch-glitch/atrapa-juegos"
-const API := "https://api.github.com/repos/" + REPO + "/releases/latest"
-const ARCHIVO := "atrapa_estudio.zip"
+const BASE := "https://raw.githubusercontent.com/fdoahch-glitch/atrapa-juegos/main/"
+const URL_VERSION := BASE + "godot-facil/addons/atrapa_estudio/plugin.cfg"
+const URL_ZIP := BASE + "descargas/atrapa_estudio.zip"
 const CARPETA := "res://addons/atrapa_estudio/"
 
 signal aviso(texto: String)
@@ -44,7 +44,7 @@ func buscar() -> void:
 	if _http.request_completed.is_connected(_al_buscar):
 		_http.request_completed.disconnect(_al_buscar)
 	_http.request_completed.connect(_al_buscar, CONNECT_ONE_SHOT)
-	var err := _http.request(API, ["User-Agent: CrearJuego-Godot", "Accept: application/vnd.github+json"])
+	var err := _http.request(URL_VERSION, ["User-Agent: CrearJuego-Godot", "Cache-Control: no-cache"])
 	if err != OK:
 		aviso.emit("No pude conectarme a internet. Revisa tu conexión.")
 
@@ -53,29 +53,25 @@ func _al_buscar(resultado: int, codigo: int, _cabeceras: PackedStringArray, cuer
 	if resultado != HTTPRequest.RESULT_SUCCESS or codigo != 200:
 		aviso.emit("No pude revisar si hay versión nueva (código %d). Inténtalo más tarde." % codigo)
 		return
-	var datos: Variant = JSON.parse_string(cuerpo.get_string_from_utf8())
-	if not (datos is Dictionary):
-		aviso.emit("La respuesta de GitHub no se entendió.")
+	var cfg := ConfigFile.new()
+	if cfg.parse(cuerpo.get_string_from_utf8()) != OK:
+		aviso.emit("No entendí la información de la versión nueva.")
 		return
-	var nueva := str(datos.get("tag_name", ""))
+	var nueva := str(cfg.get_value("plugin", "version", "0"))
 	var actual := version_actual()
 	if not es_mas_nueva(nueva, actual):
 		aviso.emit("Ya tienes la versión más nueva (%s)." % actual)
 		return
-	var url := ""
-	for a in datos.get("assets", []):
-		if str(a.get("name", "")) == ARCHIVO:
-			url = str(a.get("browser_download_url", ""))
-	if url == "":
-		aviso.emit("Hay una versión nueva (%s), pero no encontré el archivo para instalarla." % nueva)
-		return
-	_preguntar(nueva, actual, url, str(datos.get("body", "")))
+	_preguntar(nueva, actual, URL_ZIP, "")
 
 
 func _preguntar(nueva: String, actual: String, url: String, notas: String) -> void:
 	var d := ConfirmationDialog.new()
 	d.title = "Hay una versión nueva"
-	d.dialog_text = "Tienes la versión %s y salió la %s.\n\n%s\n\n¿La instalo? Godot se reiniciará (tu juego se guarda antes)." % [actual, nueva, notas.left(600)]
+	var texto := "Tienes la versión %s y salió la %s.\n\n" % [actual, nueva]
+	if notas != "":
+		texto += notas.left(600) + "\n\n"
+	d.dialog_text = texto + "¿La instalo? Godot se reiniciará (tu juego se guarda antes)."
 	d.ok_button_text = "Sí, actualizar"
 	d.cancel_button_text = "Ahora no"
 	EditorInterface.get_base_control().add_child(d)

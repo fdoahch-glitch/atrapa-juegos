@@ -6,8 +6,8 @@
   Descarga la versión normal (no la ".NET"). No se instala: se descomprime y se abre.
 
 ## Pasos
-1. Descarga **godot_facil.zip** desde la página de descargas:
-   https://github.com/fdoahch-glitch/atrapa-juegos/releases/latest
+1. Descarga **godot_facil.zip**:
+   https://github.com/fdoahch-glitch/atrapa-juegos/raw/main/descargas/godot_facil.zip
 2. Descomprímelo (clic derecho → "Extraer todo"). Queda una carpeta llamada `godot-facil`.
 3. Abre Godot. En la ventana de proyectos pulsa **Importar**.
 4. Busca la carpeta `godot-facil`, elige el archivo **project.godot** y pulsa **Importar y editar**.
@@ -28,5 +28,6 @@ la descarga, la instala y reinicia Godot. Tus pantallas y mundos no se tocan.
 Si Godot muestra un mensaje en rojo (abajo, en "Salida"), sácale una captura y envíala.
 
 ## Ya tengo un proyecto de Godot
-Descarga **atrapa_estudio.zip**, descomprímelo dentro de la carpeta `addons` de tu proyecto
+Descarga **atrapa_estudio.zip**
+(https://github.com/fdoahch-glitch/atrapa-juegos/raw/main/descargas/atrapa_estudio.zip), descomprímelo dentro de la carpeta `addons` de tu proyecto
 (queda `addons/atrapa_estudio`) y actívalo en **Proyecto → Configuración del proyecto → Plugins**.
